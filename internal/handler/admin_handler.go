@@ -1,0 +1,38 @@
+package handler
+
+import (
+	"go-tutorial/internal/model"
+	"go-tutorial/internal/service"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+type AdminHandler struct {
+	service service.AdminService
+}
+
+func NewAdminHandler(service service.AdminService) *AdminHandler {
+	return &AdminHandler{service: service}
+}
+
+func (h *AdminHandler) GetAllUser(c *fiber.Ctx) error {
+	admin, err := h.service.GetAllAdmin()
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(admin)
+}
+
+func (h *AdminHandler) GetProfile(c *fiber.Ctx) error {
+	var req model.Admin
+
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "รูปแบบข้อมูลไม่ถูกต้อง"})
+	}
+
+	admin, err := h.service.GetProfile(int(req.ID))
+	if err != nil {
+		return c.Status(401).JSON(fiber.Map{"error": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"})
+	}
+	return c.JSON(admin)
+}
