@@ -27,21 +27,36 @@ func Connect(dsn string) *sql.DB {
 // ฟังก์ชันสำหรับสร้างตารางอัตโนมัติ (Migration)
 func Migrate(db *sql.DB) {
 	// คำสั่ง SQL สร้างตาราง users
-	query := `
-    CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        username VARCHAR(50) UNIQUE NOT NULL,
-		email VARCHAR(100) UNIQUE NOT NULL,
-        password VARCHAR(255),
-		line_id VARCHAR(100) UNIQUE,
-		avatar_url VARCHAR(500),
-		display_name VARCHAR(100),
-		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    `
+	// query := `
+	// CREATE TABLE IF NOT EXISTS users (
+	//     id SERIAL PRIMARY KEY,
+	//     username VARCHAR(50) UNIQUE NOT NULL,
+	// 	email VARCHAR(100) UNIQUE NOT NULL,
+	//     password VARCHAR(255),
+	// 	line_id VARCHAR(100) UNIQUE,
+	// 	avatar_url VARCHAR(500),
+	// 	display_name VARCHAR(100),
+	// 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	// 	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+	// );
+	// `
+	queryAdmin := `
+		DROP TABLE IF EXISTS admins;
+		CREATE TABLE IF NOT EXISTS admin (
+			id SERIAL PRIMARY KEY,
+			first_name VARCHAR(50) NOT NULL,
+			last_name VARCHAR(50) NOT NULL,
+			email VARCHAR(100) UNIQUE NOT NULL,
+			password VARCHAR(255),
+			role VARCHAR(100) NOT NULL,
+			active BOOLEAN DEFAULT TRUE,
+			last_login TIMESTAMP,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		);
+	`
 
-	_, err := db.Exec(query)
+	_, err := db.Exec(queryAdmin)
 	if err != nil {
 		log.Fatal("ล้มเหลวในการสร้างตารางฐานข้อมูล: ", err)
 	}
@@ -54,11 +69,11 @@ func Migrate(db *sql.DB) {
 
 	// เพิ่มหรืออัปเดตรหัสผ่านจำลอง (ใช้ DO UPDATE SET เพื่อรีเซ็ตค่าของเก่าให้เป็น bcrypt hash เสมอ)
 	insertQuery := `
-    INSERT INTO users (username, password, email) 
-    VALUES ($1, $2, $3) 
-    ON CONFLICT (username) DO UPDATE SET password = $2, email = $3, updated_at = CURRENT_TIMESTAMP;
-    `
-	_, err = db.Exec(insertQuery, "admin", string(hashedPassword), "admin@test.com")
+	INSERT INTO admin (first_name, last_name, email, password, role) 
+	VALUES ($1, $2, $3, $4, $5) 
+	ON CONFLICT (email) DO UPDATE SET first_name = $1, last_name = $2, password = $4, role = $5, updated_at = CURRENT_TIMESTAMP;
+	`
+	_, err = db.Exec(insertQuery, "admin", "admin", "admin@test.com", string(hashedPassword), "admin")
 	if err != nil {
 		log.Fatal("ล้มเหลวในการเพิ่ม/อัปเดตผู้ใช้จำลอง: ", err)
 	}

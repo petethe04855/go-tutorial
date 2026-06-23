@@ -7,10 +7,10 @@ import (
 
 type AdminService interface {
 	GetAllAdmin() ([]model.Admin, error)
-	CreateUser(user *model.Admin) error
+	CreateAdmin(admin *model.Admin) error
 	GetProfile(id int) (model.Admin, error)
-	UpdateUser(user *model.Admin) error
-	DeleteUser(id int) error
+	UpdateAdmin(admin *model.Admin) error
+	DeleteAdmin(id int) error
 }
 
 type adminService struct {
@@ -25,18 +25,18 @@ func (s *adminService) GetAllAdmin() ([]model.Admin, error) {
 	return s.repo.GetAllAdmin()
 }
 
-func (s *adminService) CreateUser(user *model.Admin) error {
-	return s.repo.CreateUser(user)
+func (s *adminService) CreateAdmin(admin *model.Admin) error {
+	return s.repo.CreateAdmin(admin)
 }
 
 func (s *adminService) GetProfile(id int) (model.Admin, error) {
 	return s.repo.GetProfile(id)
 }
 
-func (s *adminService) UpdateUser(user *model.Admin) error {
-	return s.repo.UpdateUser(user)
+func (s *adminService) UpdateAdmin(admin *model.Admin) error {
+	return s.repo.UpdateAdmin(admin)
 }
 
-func (s *adminService) DeleteUser(id int) error {
-	return s.repo.DeleteUser(id)
+func (s *adminService) DeleteAdmin(id int) error {
+	return s.repo.DeleteAdmin(id)
 }

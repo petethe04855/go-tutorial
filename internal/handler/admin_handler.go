@@ -36,3 +36,17 @@ func (h *AdminHandler) GetProfile(c *fiber.Ctx) error {
 	}
 	return c.JSON(admin)
 }
+
+func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
+	var req model.Admin
+
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "รูปแบบข้อมูลไม่ถูกต้อง"})
+	}
+
+	err := h.service.CreateAdmin(&req)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{"message": "สร้างผู้ดูแลระบบเรียบร้อยแล้ว"})
+}

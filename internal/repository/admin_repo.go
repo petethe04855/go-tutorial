@@ -7,10 +7,10 @@ import (
 
 type AdminRepository interface {
 	GetAllAdmin() ([]model.Admin, error)
-	CreateUser(user *model.Admin) error
+	CreateAdmin(Admin *model.Admin) error
 	GetProfile(id int) (model.Admin, error)
-	UpdateUser(user *model.Admin) error
-	DeleteUser(id int) error
+	UpdateAdmin(Admin *model.Admin) error
+	DeleteAdmin(id int) error
 }
 
 type adminRepo struct {
@@ -40,9 +40,9 @@ func (r *adminRepo) GetAllAdmin() ([]model.Admin, error) {
 	return admins, nil
 }
 
-func (r *adminRepo) CreateUser(user *model.Admin) error {
+func (r *adminRepo) CreateAdmin(admin *model.Admin) error {
 	query := `INSERT INTO admin (first_name, last_name, email, password, role) VALUES ($1, $2, $3, $4, $5) RETURNING id, created_at, updated_at`
-	err := r.db.QueryRow(query, user.FirstName, user.LastName, user.Email, user.Password, user.Role).Scan(&user.ID, &user.CreatedAt, &user.UpdatedAt)
+	err := r.db.QueryRow(query, admin.FirstName, admin.LastName, admin.Email, admin.Password, admin.Role).Scan(&admin.ID, &admin.CreatedAt, &admin.UpdatedAt)
 	if err != nil {
 		return err
 	}
@@ -62,16 +62,16 @@ func (r *adminRepo) GetProfile(id int) (model.Admin, error) {
 	return admin, nil
 }
 
-func (r *adminRepo) UpdateUser(user *model.Admin) error {
+func (r *adminRepo) UpdateAdmin(Admin *model.Admin) error {
 	query := `UPDATE admin SET first_name = $1, last_name = $2, email = $3, password = $4, role = $5 WHERE id = $6`
-	err := r.db.QueryRow(query, user.FirstName, user.LastName, user.Email, user.Password, user.Role, user.ID).Scan(&user.ID)
+	err := r.db.QueryRow(query, Admin.FirstName, Admin.LastName, Admin.Email, Admin.Password, Admin.Role, Admin.ID).Scan(&Admin.ID)
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func (r *adminRepo) DeleteUser(id int) error {
+func (r *adminRepo) DeleteAdmin(id int) error {
 	query := `DELETE FROM admin WHERE id = $1`
 	err := r.db.QueryRow(query, id).Scan(&id)
 	if err != nil {
