@@ -15,7 +15,7 @@ func NewAdminHandler(service service.AdminService) *AdminHandler {
 	return &AdminHandler{service: service}
 }
 
-func (h *AdminHandler) GetAllUser(c *fiber.Ctx) error {
+func (h *AdminHandler) GetAllAdmin(c *fiber.Ctx) error {
 	admin, err := h.service.GetAllAdmin()
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
@@ -49,4 +49,32 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 	}
 	return c.JSON(fiber.Map{"message": "สร้างผู้ดูแลระบบเรียบร้อยแล้ว"})
+}
+
+func (h *AdminHandler) UpdateAdmin(c *fiber.Ctx) error {
+	var req model.Admin
+
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "รูปแบบข้อมูลไม่ถูกต้อง"})
+	}
+
+	err := h.service.UpdateAdmin(&req)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{"message": "อัปเดตผู้ดูแลระบบเรียบร้อยแล้ว"})
+}
+
+func (h *AdminHandler) DeleteAdmin(c *fiber.Ctx) error {
+	var req model.Admin
+
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "รูปแบบข้อมูลไม่ถูกต้อง"})
+	}
+
+	err := h.service.DeleteAdmin(int(req.ID))
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": err.Error()})
+	}
+	return c.JSON(fiber.Map{"message": "ลบผู้ดูแลระบบเรียบร้อยแล้ว"})
 }

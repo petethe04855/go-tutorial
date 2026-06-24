@@ -45,6 +45,16 @@ func main() {
 	api.Post("/register", authHandler.Register)
 	api.Get("/get-all", authHandler.GetAllUser)
 
+	adminRepo := repository.NewAdminRepository(db)
+	adminService := service.NewAdminService(adminRepo)
+	adminHandler := handler.NewAdminHandler(adminService)
+
+	api.Post("admin/create-admin", adminHandler.CreateAdmin)
+	api.Get("admin/get-all-admin", adminHandler.GetAllAdmin)
+	api.Get("admin/get-profile", adminHandler.GetProfile)
+	// api.Put("admin/update-admin", adminHandler.UpdateAdmin)
+	// api.Delete("admin/delete-admin", adminHandler.DeleteAdmin)
+
 	// 3. ใช้ค่า Port จาก .env มาตั้งค่าเซิร์ฟเวอร์
 	log.Println("🚀 เซิร์ฟเวอร์รันที่ http://localhost:" + os.Getenv("PORT"))
 	app.Listen(":" + os.Getenv("PORT"))
